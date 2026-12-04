@@ -1,11 +1,14 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from extensions import db
 from models.user import User
+from utils.jwt_utils import generate_access_token
+from flask import g
+from utils.jwt_utils import token_required
 
-auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
 
-@auth_bp.route("/register", methods=["POST"])
+@auth_bp.route('/register', methods=['POST'])
 def register():
     data = request.get_json() or {}
 
@@ -34,7 +37,8 @@ def register():
     return jsonify({"message": "registered successfully", "user": user.to_dict()}), 201
 
 
-@auth_bp.route("/login", methods=["POST"])
+
+@auth_bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json() or {}
 
@@ -49,4 +53,16 @@ def login():
     if not user or not user.check_password(password):
         return jsonify({"error": "invalid phone or password"}), 401
 
-    return jsonify({"message": "login successful", "user": user.to_dict()}), 200
+    access_token = generate_access_token(user.id)
+
+    return jsonify({"message": "login successful", "access_token": access_token,"token_type": "bearer","expires_in": current_app.config["JWT_ACCESS_TOKEN_EXPIRES"].total_seconds(), "user": user.to_dict()}), 200
+
+
+
+@auth_bp.route("/me", methods=["GET"])
+@token_required
+def get_current_user():
+    return jsonify({
+        "message": "Authentication successful",
+        "user": g.current_user.to_dict()
+    }), 200
