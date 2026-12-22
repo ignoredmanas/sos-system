@@ -60,7 +60,8 @@ def add_contact():
         user_id=user_id,
         name=name,
         phone=phone,
-        relation=relation
+        relation=relation,
+        telegram_chat_id=str(data.get("telegram_chat_id") or "").strip()[:32] or None
     )
 
     db.session.add(contact)
@@ -155,6 +156,9 @@ def update_contact(contact_id):
             }), 400
 
         contact.relation = relation.strip() if relation else None
+
+    if "telegram_chat_id" in data:
+        contact.telegram_chat_id = str(data["telegram_chat_id"] or "").strip()[:32] or None
 
     db.session.commit()
 

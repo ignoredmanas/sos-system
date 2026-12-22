@@ -5,6 +5,7 @@ from extensions import db
 from models.contact import Contact
 from models.location import Location
 from models.sos_event import SOSEvent
+from services.notification_service import notify_contacts
 
 sos_bp = Blueprint("sos", __name__, url_prefix="/api/sos")
 
@@ -31,6 +32,9 @@ def trigger_sos():
         return jsonify({
             "message": "an SOS is already active",
             "sos_event": active_event.to_dict(),
+            "notifications": notify_contacts(
+                Contact.query.filter_by(user_id=user_id).all(), active_event.message
+            ),
         }), 200
 
     if latitude is None or longitude is None:
@@ -68,7 +72,7 @@ def trigger_sos():
     return jsonify({
         "message": "SOS triggered",
         "sos_event": event.to_dict(),
-        "contacts_to_notify": [c.to_dict() for c in contacts],
+        "notifications": notify_contacts(contacts, message),
     }), 201
 
 

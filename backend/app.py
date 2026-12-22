@@ -2,6 +2,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from config import Config
 from extensions import db
+from utils.migrate import add_missing_columns
 
 
 def create_app():
@@ -34,6 +35,7 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        add_missing_columns()
 
     return app
 
