@@ -9,6 +9,9 @@ const BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
 async function request(method, path, body) {
   const config = { method, headers: {} };
 
+  const token = localStorage.getItem("token");
+  if (token) config.headers["Authorization"] = `Bearer ${token}`;
+
   // Only send a JSON body when we have one
   if (body !== undefined) {
     config.headers["Content-Type"] = "application/json";
@@ -33,6 +36,13 @@ async function request(method, path, body) {
     data = {};
   }
 
+  // Token expired or invalid: log out and go to the login page
+  if (response.status === 401 && token) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.assign("/login");
+  }
+
   // Backend errors look like {"error": "message"}
   if (!response.ok) {
     throw new Error(data.error || `Request failed (status ${response.status})`);
@@ -52,7 +62,7 @@ export const loginUser = (data) => apiPost("/api/auth/login", data);
 
 // ---------- Contacts ----------
 export const addContact = (data) => apiPost("/api/contacts", data);
-export const getContacts = (userId) => apiGet(`/api/contacts/${userId}`);
+export const getContacts = () => apiGet("/api/contacts");
 export const deleteContact = (contactId) =>
   apiDelete(`/api/contacts/${contactId}`);
 

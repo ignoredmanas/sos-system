@@ -10,6 +10,7 @@ const STORAGE_KEY = "user";
 // Read the saved user from localStorage (returns null if nothing or broken data)
 function readStoredUser() {
   try {
+    if (!localStorage.getItem("token")) return null;
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : null;
   } catch {
@@ -29,26 +30,26 @@ export function AuthProvider({ children }) {
   // Log in with phone and password
   const login = useCallback(async (phone, password) => {
     const data = await loginUser({ phone, password });
+    localStorage.setItem("token", data.access_token);
     storeUser(data.user);
     setUser(data.user);
     return data.user;
   }, []);
 
-  // Register a new account. The backend returns the user, so we log in right away.
+  // Register a new account. Then log in to get the token.
   const register = useCallback(async (name, phone, email, password) => {
     const body = { name, phone, password };
     // Email is optional, so only send it when the user typed one
     if (email && email.trim() !== "") {
       body.email = email.trim();
     }
-    const data = await registerUser(body);
-    storeUser(data.user);
-    setUser(data.user);
-    return data.user;
-  }, []);
+    await registerUser(body);
+    return login(phone, password);
+  }, [login]);
 
   // Log out: clear localStorage and state
   const logout = useCallback(() => {
+    localStorage.removeItem("token");
     localStorage.removeItem(STORAGE_KEY);
     setUser(null);
   }, []);
