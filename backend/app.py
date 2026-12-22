@@ -23,11 +23,13 @@ def create_app():
     from routes.contact_routes import contact_bp
     from routes.location_routes import location_bp
     from routes.sos_routes import sos_bp
+    from routes.nearby_routes import nearby_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(contact_bp)
     app.register_blueprint(location_bp)
     app.register_blueprint(sos_bp)
+    app.register_blueprint(nearby_bp)
 
     @app.route("/")
     def home():

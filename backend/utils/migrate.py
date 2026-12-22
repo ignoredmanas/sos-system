@@ -5,6 +5,7 @@ from extensions import db
 # Columns added after the first release; create_all() does not add them
 NEW_COLUMNS = [
     ("contacts", "telegram_chat_id", "VARCHAR(32)"),
+    ("users", "is_volunteer", "BOOLEAN DEFAULT 0"),
 ]
 
 
