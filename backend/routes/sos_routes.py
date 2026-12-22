@@ -1,6 +1,7 @@
 from datetime import datetime
 from flask import Blueprint, request, jsonify, g
 from utils.jwt_utils import token_required
+from services.trip_service import start_trip, active_trip, end_trip, share_url
 from extensions import db
 from models.contact import Contact
 from models.location import Location
@@ -55,7 +56,10 @@ def trigger_sos():
         if not (-90 <= latitude <= 90) or not (-180 <= longitude <= 180):
             return jsonify({"error": "invalid coordinates"}), 400
 
-    message = build_message(user, latitude, longitude)
+    live_link = share_url(start_trip(user_id, by_sos=True))
+    message = build_message(user, latitude, longitude) + f" Track: {live_link}"
+    if latitude is not None and longitude is not None:
+        db.session.add(Location(user_id=user_id, latitude=latitude, longitude=longitude))
 
     event = SOSEvent(
         user_id=user_id,
@@ -89,6 +93,10 @@ def resolve_sos(event_id):
     event.status = "resolved"
     event.resolved_at = datetime.utcnow()
     db.session.commit()
+
+    trip = active_trip(event.user_id)
+    if trip and trip.started_by_sos:
+        end_trip(trip)
 
     return jsonify({"message": "SOS resolved", "sos_event": event.to_dict()}), 200
 

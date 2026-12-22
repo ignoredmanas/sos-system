@@ -23,6 +23,7 @@ def create_app():
     from routes.contact_routes import contact_bp
     from routes.location_routes import location_bp
     from routes.sos_routes import sos_bp
+    from routes.share_routes import share_bp
     from routes.trip_routes import trip_bp
     from routes.nearby_routes import nearby_bp
 
@@ -30,6 +31,7 @@ def create_app():
     app.register_blueprint(contact_bp)
     app.register_blueprint(location_bp)
     app.register_blueprint(sos_bp)
+    app.register_blueprint(share_bp)
     app.register_blueprint(trip_bp)
     app.register_blueprint(nearby_bp)
 
