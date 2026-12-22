@@ -1,7 +1,7 @@
 from datetime import datetime
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, g
+from utils.jwt_utils import token_required
 from extensions import db
-from models.user import User
 from models.contact import Contact
 from models.location import Location
 from models.sos_event import SOSEvent
@@ -17,19 +17,14 @@ def build_message(user, latitude, longitude):
 
 
 @sos_bp.route("/trigger", methods=["POST"])
+@token_required
 def trigger_sos():
     data = request.get_json() or {}
 
-    user_id = data.get("user_id")
+    user = g.current_user
+    user_id = user.id
     latitude = data.get("latitude")
     longitude = data.get("longitude")
-
-    if user_id is None:
-        return jsonify({"error": "user_id is required"}), 400
-
-    user = User.query.get(user_id)
-    if not user:
-        return jsonify({"error": "user not found"}), 404
 
     active_event = SOSEvent.query.filter_by(user_id=user_id, status="active").first()
     if active_event:
@@ -53,6 +48,8 @@ def trigger_sos():
             longitude = float(longitude)
         except (TypeError, ValueError):
             return jsonify({"error": "latitude and longitude must be numbers"}), 400
+        if not (-90 <= latitude <= 90) or not (-180 <= longitude <= 180):
+            return jsonify({"error": "invalid coordinates"}), 400
 
     message = build_message(user, latitude, longitude)
 
@@ -76,9 +73,10 @@ def trigger_sos():
 
 
 @sos_bp.route("/<int:event_id>/resolve", methods=["POST"])
+@token_required
 def resolve_sos(event_id):
     event = SOSEvent.query.get(event_id)
-    if not event:
+    if not event or event.user_id != g.current_user.id:
         return jsonify({"error": "SOS event not found"}), 404
 
     if event.status != "active":
@@ -92,10 +90,10 @@ def resolve_sos(event_id):
 
 
 @sos_bp.route("/<int:user_id>/history", methods=["GET"])
+@token_required
 def sos_history(user_id):
-    user = User.query.get(user_id)
-    if not user:
-        return jsonify({"error": "user not found"}), 404
+    if user_id != g.current_user.id:
+        return jsonify({"error": "not allowed"}), 403
 
     events = (
         SOSEvent.query.filter_by(user_id=user_id)

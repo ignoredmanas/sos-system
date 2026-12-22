@@ -1,22 +1,23 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, g
+from utils.jwt_utils import token_required
 from extensions import db
-from models.user import User
 from models.location import Location
 
 location_bp = Blueprint("location", __name__, url_prefix="/api/location")
 
 
 @location_bp.route("", methods=["POST"])
+@token_required
 def save_location():
     data = request.get_json() or {}
 
-    user_id = data.get("user_id")
+    user_id = g.current_user.id
     latitude = data.get("latitude")
     longitude = data.get("longitude")
     accuracy = data.get("accuracy")
 
-    if user_id is None or latitude is None or longitude is None:
-        return jsonify({"error": "user_id, latitude and longitude are required"}), 400
+    if latitude is None or longitude is None:
+        return jsonify({"error": "latitude and longitude are required"}), 400
 
     try:
         latitude = float(latitude)
@@ -27,10 +28,6 @@ def save_location():
 
     if not (-90 <= latitude <= 90) or not (-180 <= longitude <= 180):
         return jsonify({"error": "invalid coordinates"}), 400
-
-    user = User.query.get(user_id)
-    if not user:
-        return jsonify({"error": "user not found"}), 404
 
     location = Location(
         user_id=user_id,
@@ -45,10 +42,10 @@ def save_location():
 
 
 @location_bp.route("/<int:user_id>/latest", methods=["GET"])
+@token_required
 def get_latest_location(user_id):
-    user = User.query.get(user_id)
-    if not user:
-        return jsonify({"error": "user not found"}), 404
+    if user_id != g.current_user.id:
+        return jsonify({"error": "not allowed"}), 403
 
     location = (
         Location.query.filter_by(user_id=user_id)
@@ -62,10 +59,10 @@ def get_latest_location(user_id):
 
 
 @location_bp.route("/<int:user_id>/history", methods=["GET"])
+@token_required
 def get_location_history(user_id):
-    user = User.query.get(user_id)
-    if not user:
-        return jsonify({"error": "user not found"}), 404
+    if user_id != g.current_user.id:
+        return jsonify({"error": "not allowed"}), 403
 
     limit = request.args.get("limit", default=50, type=int)
     limit = max(1, min(limit, 200))
