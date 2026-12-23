@@ -1,20 +1,14 @@
-// src/main.jsx
-// Starting point of the React app.
-
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
-import "./styles/global.css";
+import { ThemeProvider } from "./context/ThemeContext";
+import { SafetyProvider } from "./context/SafetyContext";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/layout.css";
+import "./styles/dashboard.css";
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
-  </StrictMode>
+  <BrowserRouter><ThemeProvider><AuthProvider><SafetyProvider><App /></SafetyProvider></AuthProvider></ThemeProvider></BrowserRouter>
 );

@@ -1,50 +1,24 @@
-// src/App.jsx
-// All page routes of the app.
-
 import { Routes, Route, Navigate } from "react-router-dom";
-import ProtectedRoute from "./components/ProtectedRoute";
-
-import Landing from "./pages/Landing";
-import Login from "./pages/Login";
+import AppLayout from "./layouts/AppLayout";
+import AuthLayout from "./layouts/AuthLayout";
 import Dashboard from "./pages/Dashboard";
 import Contacts from "./pages/Contacts";
 import History from "./pages/History";
+import AuthForm from "./pages/AuthForm";
 
 export default function App() {
   return (
     <Routes>
-      {/* Public pages */}
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
-
-      {/* Pages that need a logged-in user */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/contacts"
-        element={
-          <ProtectedRoute>
-            <Contacts />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/history"
-        element={
-          <ProtectedRoute>
-            <History />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Unknown address -> go to the landing page */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<AuthForm key="in" />} />
+        <Route path="/register" element={<AuthForm key="up" signup />} />
+      </Route>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/contacts" element={<Contacts />} />
+        <Route path="/history" element={<History />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   );
 }
