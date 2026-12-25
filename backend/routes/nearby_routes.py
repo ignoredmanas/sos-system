@@ -28,8 +28,8 @@ def set_volunteer():
 @nearby_bp.route("/alerts", methods=["GET"])
 @token_required
 def nearby_alerts():
-    if not g.current_user.is_volunteer:
-        return jsonify({"error": "enable volunteer mode first"}), 403
+    if not (g.current_user.is_volunteer and g.current_user.volunteer_approved):
+        return jsonify({"error": "approved volunteer mode is required"}), 403
 
     since = datetime.utcnow() - FRESH
     mine = (

@@ -12,6 +12,7 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=True)
     password_hash = db.Column(db.String(255), nullable=False)
     is_volunteer = db.Column(db.Boolean, default=False)
+    volunteer_approved = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def set_password(self, password):
@@ -27,4 +28,5 @@ class User(db.Model):
             "phone": self.phone,
             "email": self.email,
             "is_volunteer": bool(self.is_volunteer),
+            "volunteer_approved": bool(self.volunteer_approved),
         }

@@ -6,6 +6,7 @@ from extensions import db
 NEW_COLUMNS = [
     ("contacts", "telegram_chat_id", "VARCHAR(32)"),
     ("users", "is_volunteer", "BOOLEAN DEFAULT FALSE"),
+    ("users", "volunteer_approved", "BOOLEAN DEFAULT FALSE"),
 ]
 
 
