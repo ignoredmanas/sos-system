@@ -10,6 +10,7 @@ class Contact(db.Model):
     name = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(15), nullable=False)
     relation = db.Column(db.String(50), nullable=True)
+    telegram_chat_id = db.Column(db.String(32), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):
@@ -19,4 +20,5 @@ class Contact(db.Model):
             "name": self.name,
             "phone": self.phone,
             "relation": self.relation,
+            "telegram_chat_id": self.telegram_chat_id,
         }

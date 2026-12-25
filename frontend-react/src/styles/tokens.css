@@ -1,0 +1,13 @@
+:root {
+  --bg: #f7f5f5; --surface: #fff; --line: #e9e1e4; --text: #211b20; --muted: #645660;
+  --accent: #ae1935; --header: #be1933; --header-active: #a2112a; --header-line: #d55b6d;
+  --primary: #c91e39; --soft: #fbe9ed; --ring: #f6dce2; --ring-inner: #f1c6d0; --chip: #fcfafa;
+  --safe: #17604f; --safe-soft: #e4f4ed;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17141a; --surface: #211e25; --line: #39333e; --text: #f8f3f6; --muted: #c6b9c3;
+  --accent: #ff9bac; --header: #3b1a26; --header-active: #5a2636; --header-line: #754452;
+  --primary: #ab1734; --soft: #40232f; --ring: #5a2c3c; --ring-inner: #733045; --chip: #29252e;
+  --safe: #92e1c6; --safe-soft: #203c35;
+}

@@ -1,0 +1,63 @@
+from datetime import datetime, timedelta
+
+from flask import Blueprint, request, jsonify, g
+
+from extensions import db
+from models.location import Location
+from models.sos_event import SOSEvent
+from utils.geo import distance_km
+from utils.jwt_utils import token_required
+
+nearby_bp = Blueprint("nearby", __name__, url_prefix="/api/nearby")
+
+RADIUS_KM = 2
+FRESH = timedelta(minutes=30)
+
+
+@nearby_bp.route("/volunteer", methods=["PUT"])
+@token_required
+def set_volunteer():
+    enabled = (request.get_json(silent=True) or {}).get("enabled")
+    if not isinstance(enabled, bool):
+        return jsonify({"error": "enabled must be true or false"}), 400
+    g.current_user.is_volunteer = enabled
+    db.session.commit()
+    return jsonify({"user": g.current_user.to_dict()}), 200
+
+
+@nearby_bp.route("/alerts", methods=["GET"])
+@token_required
+def nearby_alerts():
+    if not g.current_user.is_volunteer:
+        return jsonify({"error": "enable volunteer mode first"}), 403
+
+    since = datetime.utcnow() - FRESH
+    mine = (
+        Location.query.filter(Location.user_id == g.current_user.id, Location.created_at >= since)
+        .order_by(Location.id.desc())
+        .first()
+    )
+    if not mine:
+        return jsonify({"error": "turn on live location first"}), 400
+
+    events = SOSEvent.query.filter(
+        SOSEvent.status == "active",
+        SOSEvent.user_id != g.current_user.id,
+        SOSEvent.created_at >= since,
+        SOSEvent.latitude.isnot(None),
+    ).all()
+
+    alerts = []
+    for event in events:
+        km = distance_km(mine.latitude, mine.longitude, event.latitude, event.longitude)
+        if km <= RADIUS_KM:
+            alerts.append({
+                "id": event.id,
+                "latitude": event.latitude,
+                "longitude": event.longitude,
+                "distance_km": round(km, 2),
+                "created_at": event.created_at.isoformat(),
+            })
+
+    alerts.sort(key=lambda a: a["distance_km"])
+    return jsonify({"alerts": alerts}), 200

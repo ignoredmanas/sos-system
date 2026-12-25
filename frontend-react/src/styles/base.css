@@ -1,0 +1,28 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font: 400 13px/17px Inter, system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+ul { list-style: none; }
+h1 { font-size: 43px; line-height: 46px; letter-spacing: -.03em; }
+h2 { font-size: 20px; line-height: 26px; }
+h3 { font-size: 21px; line-height: 28px; }
+small { display: block; font-size: 11px; line-height: 15px; color: var(--muted); }
+.muted { color: var(--muted); font-size: 15px; line-height: 20px; }
+.eyebrow { color: var(--accent); font: 700 10px/13px Inter, sans-serif; letter-spacing: .11em; }
+.icon { display: inline-block; flex: none; background: currentColor; mask-size: contain; mask-repeat: no-repeat; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.btn, .nav-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 37px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fffefd; }
+.btn.soft { background: var(--soft); border-color: var(--soft); color: var(--accent); }
+button:disabled { opacity: .6; cursor: default; }
+.sos-btn:disabled { opacity: 1; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field { display: grid; gap: 5px; font-weight: 600; font-size: 12px; }
+.field input { height: 39px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--chip); font-weight: 400; font-size: 13px; }
+.modal { margin: auto; width: min(460px, calc(100% - 40px)); padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); }
+.modal::backdrop { background: rgb(20 10 15 / .55); }
+.modal form { display: grid; gap: 12px; }
+.modal h2 { font-size: 29px; line-height: 35px; }
+.modal-actions { display: flex; gap: 8px; }
+.modal-actions .btn { min-height: 44px; }
+.modal-actions .primary { flex: 1; }
+.selected { display: flex; align-items: center; gap: 9px; padding: 12px; background: var(--chip); border-radius: 10px; font-weight: 700; font-size: 15px; }

@@ -2,11 +2,15 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from config import Config
 from extensions import db
+from utils.migrate import add_missing_columns
 
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    if not app.config["JWT_SECRET_KEY"]:
+        raise RuntimeError("JWT_SECRET_KEY is missing. Copy .env.example to .env")
 
     CORS(app)
     db.init_app(app)
@@ -19,11 +23,13 @@ def create_app():
     from routes.contact_routes import contact_bp
     from routes.location_routes import location_bp
     from routes.sos_routes import sos_bp
+    from routes.nearby_routes import nearby_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(contact_bp)
     app.register_blueprint(location_bp)
     app.register_blueprint(sos_bp)
+    app.register_blueprint(nearby_bp)
 
     @app.route("/")
     def home():
@@ -31,6 +37,7 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        add_missing_columns()
 
     return app
 

@@ -1,0 +1,1 @@
+{"name":"sos-safe","private":true,"type":"module","scripts":{"assets":"node scripts/fetch-assets.mjs","dev":"vite","build":"vite build"},"dependencies":{"react":"^18.3.1","react-dom":"^18.3.1","react-router-dom":"^6.28.0"},"devDependencies":{"@vitejs/plugin-react":"^4.3.4","vite":"^6.0.0"}}
