@@ -5,6 +5,8 @@ from flask import Blueprint, request, jsonify, g
 from extensions import db
 from models.location import Location
 from models.sos_event import SOSEvent
+from models.sos_response import SOSResponse
+from models.user import User
 from utils.geo import distance_km
 from utils.jwt_utils import token_required
 
@@ -61,3 +63,35 @@ def nearby_alerts():
 
     alerts.sort(key=lambda a: a["distance_km"])
     return jsonify({"alerts": alerts}), 200
+
+
+@nearby_bp.route("/alerts/<int:event_id>/respond", methods=["POST"])
+@token_required
+def respond(event_id):
+    # Only alerts this volunteer can currently see may be accepted
+    result, status = nearby_alerts.__wrapped__()
+    if status != 200:
+        return result, status
+    if event_id not in [a["id"] for a in result.get_json()["alerts"]]:
+        return jsonify({"error": "alert not found"}), 404
+
+    if not SOSResponse.query.filter_by(event_id=event_id, user_id=g.current_user.id).first():
+        db.session.add(SOSResponse(event_id=event_id, user_id=g.current_user.id))
+        db.session.commit()
+    return jsonify({"message": "response recorded"}), 200
+
+
+@nearby_bp.route("/alerts/<int:event_id>/responders", methods=["GET"])
+@token_required
+def responders(event_id):
+    event = db.session.get(SOSEvent, event_id)
+    if not event or event.user_id != g.current_user.id:
+        return jsonify({"error": "alert not found"}), 404
+
+    users = (
+        db.session.query(User)
+        .join(SOSResponse, SOSResponse.user_id == User.id)
+        .filter(SOSResponse.event_id == event_id)
+        .all()
+    )
+    return jsonify({"responders": [{"name": u.name, "phone": u.phone} for u in users]}), 200
